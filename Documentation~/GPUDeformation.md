@@ -29,11 +29,20 @@ GPU deformation isn't supported on the following platform and graphics API combi
 
 - Use a shader that supports GPU Skinning. If you use shaders created with Shader Graph, ensure you include the [Sprite Skinning Node](https://docs.unity3d.com/Packages/com.unity.shadergraph@latest?subfolder=/manual/Sprite-Skinning-Node.html) in your shader graph.
   ![A Sprite Skinning Node in Shader Graph is connecting Vertex Node.](images/2d-anim-spriteskinningnode.png)
-- Avoid [Material Property Blocks](xref:UnityEngine.MaterialPropertyBlock), which are not compatible with the SRP Batcher.
+- Don't use [Material Property Blocks](xref:UnityEngine.MaterialPropertyBlock), which are not compatible with the SRP Batcher. Animating a material property in an Animation Clip or Timeline also sets a Material Property Block.
 - Avoid Sprite masks, which are not compatible with the SRP Batcher.  
 
 > [!NOTE]
-> If you don't meet any of these requirements, the rendering falls back to CPU Skinning which uses dynamic batching. The 2D renderer uses its own dynamic batching system, which isn't affected by the **Dynamic Batching** setting in the Player settings window.
+> If you don't meet any of these requirements when the Sprite Skin is enabled, the rendering falls back to CPU Skinning which uses dynamic batching. The 2D renderer uses its own dynamic batching system, which isn't affected by the **Dynamic Batching** setting in the Player settings window.
+
+### Update a Sprite Skin after its Sprite Renderer changes
+
+A Sprite Renderer can become incompatible with the SRP Batcher after its Sprite Skin is enabled, for example when it gets a Material Property Block. Unity handles this as follows:
+
+- In the Editor, Unity switches the Sprite Skin to CPU Skinning, logs a warning, and switches it back when the Sprite Renderer is compatible again. This check doesn't cover a switch to a shader that doesn't support GPU Skinning.
+- In a Player, the Sprite Skin keeps using GPU Skinning, and the Sprite might not render correctly.
+
+To switch the deformation in these cases, set `SpriteSkin.enabled` to `false` and then to `true` after the Sprite Renderer changes, including after you remove the Material Property Block.
 
 ## Selecting CPU/GPU deformation
 

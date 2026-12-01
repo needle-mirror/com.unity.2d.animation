@@ -1031,6 +1031,34 @@ namespace UnityEditor.U2D.Animation
                 character.skeleton.RestoreDefaultPose();
         }
 
+        // Character mode and Sprite Sheet mode keep separate preview poses.
+        public bool IsPosePreviewInCurrentMode()
+        {
+            if (mode == SkinningMode.Character)
+                return character.skeleton.isPosePreview;
+
+            foreach (SpriteCache sprite in m_SpriteMap.Values)
+            {
+                SkeletonCache skeleton = sprite.GetSkeleton();
+                if (skeleton != null && skeleton.isPosePreview)
+                    return true;
+            }
+
+            return false;
+        }
+
+        public void RestorePoseInCurrentMode()
+        {
+            if (mode == SkinningMode.Character)
+            {
+                character.skeleton.RestoreDefaultPose();
+                return;
+            }
+
+            foreach (SpriteCache sprite in GetSprites())
+                sprite.RestoreBindPose();
+        }
+
         public void UndoRedoPerformed()
         {
             foreach (BaseTool tool in m_Tools)

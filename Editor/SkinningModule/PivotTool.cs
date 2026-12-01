@@ -126,6 +126,8 @@ namespace UnityEditor.U2D.Animation
                 m_Pivot = skinningCache.character.pivot;
                 UpdateViewFields();
 
+                // Undo/redo re-activates the active tool without deactivating it first.
+                skinningCache.selectionTool.CanSelect -= CanSelectWhileInPivotTool;
                 skinningCache.selectionTool.CanSelect += CanSelectWhileInPivotTool;
                 skinningCache.selectionTool.selectedSprite = null;
             }

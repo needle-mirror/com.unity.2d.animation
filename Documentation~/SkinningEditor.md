@@ -25,6 +25,8 @@ Depending on the actor, there may be multiple Sprites in the Skinning Editor at 
 
 3. To deselect a selected Sprite, double-click on a blank area in the editor window.
 
+If the asset contains only one Sprite, you don't need to select it. The bone, geometry, and weight tools work on that Sprite even if nothing is selected.
+
 ## How to select bone or Mesh vertices in the editor
 To select a bone or vertices when using the [Bone](SkinEdToolsShortcuts.html#bone-tools) and [Geometry tools](SkinEdToolsShortcuts.html#geometry-tools):
 

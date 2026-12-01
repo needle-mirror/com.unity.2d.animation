@@ -43,12 +43,11 @@ namespace UnityEditor.U2D.Animation
             SkinningModule sm = GetModuleFromContext(args);
             if (sm != null && !sm.spriteEditor.editingDisabled)
             {
-                SkeletonCache effectiveSkeleton = sm.skinningCache.GetEffectiveSkeleton(sm.skinningCache.selectedSprite);
-                if (effectiveSkeleton != null && effectiveSkeleton.isPosePreview)
+                if (sm.skinningCache.IsPosePreviewInCurrentMode())
                 {
                     using (sm.skinningCache.UndoScope(TextContent.restorePose))
                     {
-                        sm.skinningCache.RestoreBindPose();
+                        sm.skinningCache.RestorePoseInCurrentMode();
                         sm.skinningCache.events.shortcut.Invoke("#1");
                     }
                 }

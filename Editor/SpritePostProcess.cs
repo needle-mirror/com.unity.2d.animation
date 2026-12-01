@@ -102,6 +102,8 @@ namespace UnityEditor.U2D.Animation
 
             SpriteBone[] skeletonBones = mainSkeletonBonesDataProvider.GetMainSkeletonData().bones ?? new SpriteBone[0];
             RemapCharacterPartsToNewBones(skinningCache, skeletonBones);
+            // Remaps the mesh weights to the new bone indices, as deleting a bone in the Skinning Editor does.
+            skinningCache.CreateSpriteSheetSkeletons();
 
             SkinningModule.ApplyChanges(skinningCache, dataProvider);
         }

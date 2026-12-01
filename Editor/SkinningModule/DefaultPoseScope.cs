@@ -27,7 +27,8 @@ namespace UnityEditor.U2D.Animation
                 else
                     m_Pose = m_Skeleton.GetWorldPose();
 
-                m_Skeleton.RestoreDefaultPose();
+                // The pose is put back on Dispose, so don't let listeners react to this temporary change.
+                m_Skeleton.RestoreDefaultPose(false);
             }
         }
 

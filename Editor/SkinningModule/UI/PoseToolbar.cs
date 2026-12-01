@@ -100,7 +100,7 @@ namespace UnityEditor.U2D.Animation
         {
             using (skinningCache.UndoScope(TextContent.restorePose))
             {
-                skinningCache.RestoreBindPose();
+                skinningCache.RestorePoseInCurrentMode();
                 skinningCache.events.restoreBindPose.Invoke();
             }
         }
@@ -124,9 +124,7 @@ namespace UnityEditor.U2D.Animation
 
         public void UpdateResetButtonState()
         {
-            SkeletonCache skeleton = skinningCache.GetEffectiveSkeleton(skinningCache.selectedSprite);
-            bool isResetEnabled = skeleton != null && skeleton.isPosePreview;
-            m_RestoreBtn.SetEnabled(isResetEnabled);
+            m_RestoreBtn.SetEnabled(skinningCache.IsPosePreviewInCurrentMode());
         }
 
         private void AddShortcutsToToolTips()

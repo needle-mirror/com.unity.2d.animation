@@ -19,6 +19,8 @@ namespace UnityEditor.U2D.Animation
         private IWeightsGenerator m_WeightGenerator;
         private GenerateGeometryPanel m_GenerateGeometryPanel;
 
+        internal Func<string, string, float, bool> displayCancelableProgressBar = EditorUtility.DisplayCancelableProgressBar;
+
         internal override void OnCreate()
         {
             m_Triangulator = new Triangulator();
@@ -83,7 +85,7 @@ namespace UnityEditor.U2D.Animation
                     m_SpriteMeshDataController.spriteMeshData = mesh;
                     validSpriteCount++;
 
-                    cancelProgress = EditorUtility.DisplayCancelableProgressBar(TextContent.generatingOutline, sprite.name, i / progressMax);
+                    cancelProgress = displayCancelableProgressBar(TextContent.generatingOutline, sprite.name, i / progressMax);
                     if (cancelProgress)
                         break;
                     m_SpriteMeshDataController.OutlineFromAlpha(m_OutlineGenerator, mesh.textureDataProvider, detail / 100f, alpha);
@@ -98,13 +100,13 @@ namespace UnityEditor.U2D.Animation
                 NativeArray<JobHandle> jobHandles = new NativeArray<JobHandle>(validSpriteCount, Allocator.Temp, NativeArrayOptions.UninitializedMemory);
                 int jobCount = 0;
 
-                for (int i = 0; i < sprites.Length; ++i)
+                for (int i = 0; i < sprites.Length && !cancelProgress; ++i)
                 {
                     SpriteCache sprite = sprites[i];
                     if (!sprite.IsVisible())
                         continue;
 
-                    cancelProgress = EditorUtility.DisplayCancelableProgressBar(TextContent.triangulatingGeometry, sprite.name, 0.25f + (i / progressMax));
+                    cancelProgress = displayCancelableProgressBar(TextContent.triangulatingGeometry, sprite.name, 0.25f + (i / progressMax));
                     if (cancelProgress)
                         break;
 
@@ -131,13 +133,16 @@ namespace UnityEditor.U2D.Animation
                     }
                     jobCount++;
                 }
-                JobHandle.CombineDependencies(jobHandles).Complete();
+                JobHandle.CombineDependencies(jobHandles.GetSubArray(0, jobCount)).Complete();
 
                 //
                 // Generate Base Mesh Fallback.
                 //
                 foreach (SpriteJobData sd in dictSpriteJobData.Values)
                 {
+                    if (cancelProgress)
+                        break;
+
                     if (math.all(sd.result[0].xy))
                     {
                         sd.spriteMesh.Clear();
@@ -166,7 +171,7 @@ namespace UnityEditor.U2D.Animation
                 // Subdivide.
                 //
                 jobCount = 0;
-                if (subdivide > 0f)
+                if (!cancelProgress && subdivide > 0f)
                 {
                     float largestAreaFactor = subdivide != 0 ? Mathf.Lerp(0.5f, 0.05f, Math.Min(subdivide, 100f) / 100f) : subdivide;
 
@@ -176,7 +181,7 @@ namespace UnityEditor.U2D.Animation
                         if (!sprite.IsVisible())
                             continue;
 
-                        cancelProgress = EditorUtility.DisplayCancelableProgressBar(TextContent.subdividingGeometry, sprite.name, 0.5f + (i / progressMax));
+                        cancelProgress = displayCancelableProgressBar(TextContent.subdividingGeometry, sprite.name, 0.5f + (i / progressMax));
                         if (cancelProgress)
                             break;
 
@@ -195,7 +200,7 @@ namespace UnityEditor.U2D.Animation
                 // Weight.
                 //
                 jobCount = 0;
-                if (m_GenerateGeometryPanel.generateWeights)
+                if (!cancelProgress && m_GenerateGeometryPanel.generateWeights)
                 {
 
                     for (int i = 0; i < sprites.Length; i++)
@@ -207,7 +212,7 @@ namespace UnityEditor.U2D.Animation
                         MeshCache mesh = sprite.GetMesh();
                         m_SpriteMeshDataController.spriteMeshData = mesh;
 
-                        cancelProgress = EditorUtility.DisplayCancelableProgressBar(TextContent.generatingWeights, sprite.name, 0.75f + (i / progressMax));
+                        cancelProgress = displayCancelableProgressBar(TextContent.generatingWeights, sprite.name, 0.75f + (i / progressMax));
                         if (cancelProgress)
                             break;
 
@@ -218,9 +223,10 @@ namespace UnityEditor.U2D.Animation
                     }
 
                     // Weight
-                    JobHandle.CombineDependencies(jobHandles).Complete();
+                    JobHandle.CombineDependencies(jobHandles.GetSubArray(0, jobCount)).Complete();
 
-                    for (int i = 0; i < sprites.Length; i++)
+                    // A cancel leaves later sprites without weights; the undo below discards everything anyway.
+                    for (int i = 0; i < sprites.Length && !cancelProgress; i++)
                     {
                         SpriteCache sprite = sprites[i];
                         if (!sprite.IsVisible())

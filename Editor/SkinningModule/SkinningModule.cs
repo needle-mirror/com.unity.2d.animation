@@ -73,7 +73,6 @@ namespace UnityEditor.U2D.Animation
 
                 Undo.undoRedoPerformed += UndoRedoPerformed;
                 skinningCache.events.skeletonTopologyChanged.AddListener(SkeletonTopologyChanged);
-                skinningCache.events.skeletonPreviewPoseChanged.AddListener(SkeletonPreviewPoseChanged);
                 skinningCache.events.skeletonBindPoseChanged.AddListener(SkeletonBindPoseChanged);
                 skinningCache.events.characterPartChanged.AddListener(CharacterPartChanged);
                 skinningCache.events.skinningModeChanged.AddListener(OnViewModeChanged);
@@ -134,7 +133,6 @@ namespace UnityEditor.U2D.Animation
 
             Undo.undoRedoPerformed -= UndoRedoPerformed;
             skinningCache.events.skeletonTopologyChanged.RemoveListener(SkeletonTopologyChanged);
-            skinningCache.events.skeletonPreviewPoseChanged.RemoveListener(SkeletonPreviewPoseChanged);
             skinningCache.events.skeletonBindPoseChanged.RemoveListener(SkeletonBindPoseChanged);
             skinningCache.events.characterPartChanged.RemoveListener(CharacterPartChanged);
             skinningCache.events.skinningModeChanged.RemoveListener(OnViewModeChanged);
@@ -417,15 +415,6 @@ namespace UnityEditor.U2D.Animation
         }
 
         #region CharacterConsistency
-
-        //TODO: Bring this to a better place, maybe CharacterController
-        private void SkeletonPreviewPoseChanged(SkeletonCache skeleton)
-        {
-            CharacterCache character = skinningCache.character;
-
-            if (character != null && character.skeleton == skeleton)
-                skinningCache.SyncSpriteSheetSkeletons();
-        }
 
         private void SkeletonBindPoseChanged(SkeletonCache skeleton)
         {

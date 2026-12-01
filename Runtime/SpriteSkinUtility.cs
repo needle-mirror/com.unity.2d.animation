@@ -118,6 +118,20 @@ namespace UnityEngine.U2D.Animation
 #endif
         }
 
+        // Unlike GetGpuDeformEligibility, skips the shader keyword check, which allocates, so it can run every frame
+        internal static bool IsSRPBatchingIncompatible(SpriteRenderer spriteRenderer)
+        {
+#if UNITY_INCLUDE_TESTS
+            if (s_GpuDeformEligibilityForTest.HasValue)
+                return s_GpuDeformEligibilityForTest.Value == GpuDeformEligibility.Ineligible;
+#endif
+#if ENABLE_URP
+            return InternalEngineBridge.GetSRPBatchingState(spriteRenderer) == SpriteSRPBatchingState.Incompatible;
+#else
+            return false;
+#endif
+        }
+
         internal static GpuDeformEligibility GetGpuDeformEligibility(SpriteSkin spriteSkin)
         {
 #if UNITY_INCLUDE_TESTS

@@ -60,6 +60,10 @@ namespace UnityEngine.U2D.IK
         [BurstCompile]
         public static bool Solve(in float2 targetPosition, int solverLimit, float tolerance, float velocity, ref NativeArray<float2> positions)
         {
+            // A single position has no bone to rotate, and DoIteration assumes last >= 1.
+            if (positions.Length < 2)
+                return false;
+
             Profiling.Solve.Begin();
 
             int last = positions.Length - 1;

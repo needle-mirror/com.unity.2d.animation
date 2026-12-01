@@ -64,13 +64,14 @@ namespace UnityEditor.U2D.Animation
             m_IsPosePreview = false;
         }
 
-        public void RestoreDefaultPose()
+        public void RestoreDefaultPose(bool notify = true)
         {
             foreach (BoneCache bone in m_Bones)
                 bone.RestoreDefaultPose();
 
             m_IsPosePreview = false;
-            skinningCache.events.skeletonPreviewPoseChanged.Invoke(this);
+            if (notify)
+                skinningCache.events.skeletonPreviewPoseChanged.Invoke(this);
         }
 
         public void SetPosePreview()

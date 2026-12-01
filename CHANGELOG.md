@@ -1,5 +1,19 @@
 # Changelog
 
+## [17.0.4] - 2026-12-01
+### Fixed
+- Bones are shown and can be dragged in the Scene view again when a character's Sprite Skins are not direct children of the character root, such as after regrouping the Sprites and bones of an imported PSB. (UUM-161215)
+- Fix Sprite Skins rendering with another Sprite Skin's bones after a Sprite Skin was disabled and enabled in the same frame and moved between CPU and GPU deformation. (UUM-160779)
+- Pasting a mesh in the Skinning Editor no longer moves the vertex weights to other bones when some of the copied bones don't exist in the target Sprite. (UUM-161628)
+- The 2D Animation Asset Upgrader no longer logs "is not a supported discrete curve binding" warnings when upgrading Animation Clips. (UUM-161207)
+- After an Undo while the Pivot tool is active, sprites can be selected again in the other Skinning Editor tools. (UUM-163572)
+- The Skinning Editor applied the preview pose of Character mode to Sprite Sheet mode. Each mode now keeps its own preview pose, and Restore Pose only resets the pose of the current mode. (UUM-160758)
+- Cancelling Generate Geometry in the Skinning Editor no longer throws a KeyNotFoundException or keeps a partly generated mesh. (UUM-163086)
+- The bone weights of a PSB that uses another PSB's skeleton as its Main Skeleton were broken after a bone was removed from that skeleton. (UUM-159244)
+- Fix IndexOutOfRangeException in CCD Solver 2D with a chain length of 1 (UUM-158089)
+- Fixed the GPU deformation documentation, which said that rendering falls back to CPU Skinning when a Sprite Renderer has a Material Property Block. In the Editor, a Sprite Skin using GPU deformation now switches to CPU deformation and logs a warning when its Sprite Renderer stops being SRP Batcher compatible. (UUM-155079)
+- Sprite Library Assets with a Main Library no longer keep empty inherited Sprites when the Sprites' source asset is imported after them, such as when importing the Sprite Swap sample into a new project. (UUM-159671)
+
 ## [17.0.3] - 2026-11-03
 ### Changed
 - Removed the com.unity.collections dependency, as Collections is an engine module from Unity 6000.7.0b1.

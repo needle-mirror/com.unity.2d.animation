@@ -126,6 +126,10 @@ namespace UnityEngine.U2D.Animation
             if (!m_SpriteSkinData.IsCreated)
                 throw new InvalidOperationException("Sprite Skin Data not initialized.");
 
+            // A Sprite Skin still waiting to be added has the dataIndex of its previous system
+            if (!m_SpriteSkins.Contains(spriteSkin))
+                return;
+
             int dataIndex = spriteSkin.dataIndex;
             if (dataIndex < 0 || dataIndex >= m_SpriteSkinData.Length)
                 return;
